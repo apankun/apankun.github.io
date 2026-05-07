@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="黄金矿鸟">
+    <!-- <meta name="keywords" content=""> -->
+    <title>黄金矿鸟 </title>
+    <link rel="stylesheet" href="vendor/nes.min.css">
+    <link rel="icon" href="assets/images/characters/bird/idle/bird_idle.png" type="image/png">
+    <link rel="stylesheet" href="src/css/main.css">
+    <!-- <link rel="preconnect" href="https://fonts.googleapis.com"> -->
+    <!-- <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin> -->
+    <!-- <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet"> -->
+    <!-- <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet"> -->
+</head>
+<body>
+    <!-- 游戏加载界面 -->
+    <div id="loading-screen" class="screen">
+        <img class="screen-bird menu-bird-float" src="assets/images/characters/bird/idle/bird_idle.png" alt="bird">
+        <div class="loading-content">
+            <!-- <span class="nes-text is-success">LOVE WEI BACK</span> -->
+            <!-- <span class="nes-text is-success" style="display:block;font-size: 1.6rem;margin-bottom:2rem">LOVE WEI BACK</span> -->
+            <progress id="loading-progress" class="nes-progress is-success" value="0" max="100"></progress>
+            <span class="nes-text is-success" id="loading-text">LOADING...</span>
+        </div>
+    </div>
+
+    <!-- 主菜单界面 -->
+    <div id="main-menu" class="screen hidden">
+        <img class="screen-bird menu-bird-float" src="assets/images/characters/bird/idle/bird_idle.png" alt="bird">
+        <div class="menu-content">
+            <div class="menu-buttons">
+                <button id="start-game-btn" class=" nes-btn is-success">START</button>
+                <button id="official-game-link" class="nes-btn is-warning">去WEIBIRD官方</button>
+                <!-- <button id="achievements-btn" class="btn btn-secondary">成就</button>
+                <button id="settings-btn" class="btn btn-secondary">设置</button> -->
+            </div>
+            <div class="stats">
+                <p>最高分: <span id="high-score">0</span></p>
+                <p>累计分数: <span id="total-score">0</span></p>
+                <p>已完成关卡: <span id="completed-levels">0</span></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 游戏界面 -->
+    <div id="game-screen" class="screen hidden">
+        <!-- 游戏UI -->
+        <div class="game-ui">
+            <div class="ui-top">
+                <div class="score-display">
+                    <div class="stat-item">
+                        <span class="stat-label">分数</span>
+                        <span id="current-score" class="stat-value">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">目标</span>
+                        <span id="target-score" class="stat-value">1000</span>
+                    </div>
+                </div>
+                <div class="time-display stat-item">
+                    <span class="stat-label">时间</span>
+                    <span class="stat-value"><span id="remaining-time">120</span>s</span>
+                </div>
+                <div class="level-display stat-item">
+                    <span class="stat-label">关卡</span>
+                    <span id="current-level" class="stat-value">1</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="ui-bottom">
+            <button id="pause-btn" class="nes-btn is-success game-action-btn" >PAUSE
+            </button>
+            <button id="quit-btn" class="nes-btn is-error game-action-btn">EXIT</button>
+        </div>
+
+        <!-- 游戏Canvas -->
+        <canvas id="game-canvas" width="800" height="950" style="display: block; margin: 0 auto;"></canvas>
+
+        <!-- 游戏操作提示 -->
+        <div class="game-hint">
+            <span style="display:block;" id="game-hint-text">点击屏幕放钓竿</span>
+            <!-- <span style="display:block;" id="game-hint-text">仅供娱乐无商用行为</span> -->
+
+        </div>
+        
+    </div>
+
+    <!-- 暂停界面 -->
+    <div id="pause-screen" class="screen overlay hidden">
+        <div class="pause-content nes-balloon from-left nes-pointer">
+            <!-- <h2>暂停</h2> -->
+            <p class="pause-buttons">
+                <div class="pause-options" role="radiogroup" aria-label="">
+                    <label>
+                        <input type="radio" class="nes-radio" name="pause-action" value="resume" checked />
+                        <span style="color:#333">CONTINUE</span>
+                      </label>
+                      
+                      <label>
+                        <input type="radio" class="nes-radio" name="pause-action" value="restart" />
+                        <span style="color:#333">RESTART</span>
+                      </label>
+                </div>
+                <button id="pause-confirm-btn" class="nes-btn is-success" style="margin-top:30px">CONFIRM</button>
+                <!-- <button id="quit-to-menu-btn" class="btn btn-secondary">返回菜单</button> -->
+            </p>
+        </div>
+    </div>
+
+    <!-- 游戏结束界面 -->
+    <div id="game-over-screen" class="screen overlay hidden">
+        <div class="game-over-content">
+            <h2 id="game-over-title">关卡完成</h2>
+            <div class="result-stats">
+                <p>本关得分： <span id="final-score">0</span></p>
+                <p>累计分数： <span id="final-total-score">0</span></p>
+                <p>目标：<span id="final-target">1000</span></p>
+                <p>剩余时间： <span id="final-time">0</span>s</p>
+                <div id="star-rating" class="star-rating"></div>
+            </div>
+            <div class="game-over-buttons">
+                <button id="next-level-btn" class="nes-btn is-success hidden">NEXT</button>
+                <button id="retry-btn" class="nes-btn is-warning">RESTART</button>
+                <button id="back-menu-btn" class="nes-btn is-error">EXIT</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 通关完成界面 -->
+    <div id="victory-screen" class="screen overlay hidden">
+        <img class="screen-bird menu-bird-float" src="assets/images/characters/bird/idle/bird_idle.png" alt="bird">
+        <div class="game-over-content">
+            <h2>通关啦！</h2>
+            <div class="result-stats">
+                <p>累计分数： <span id="victory-total-score">0</span></p>
+            </div>
+            <div class="game-over-buttons">
+                <button id="official-game-link" class="nes-btn is-warning">去weibird官方</button>
+                <button id="victory-back-menu-btn" class="nes-btn is-success">返回主菜单</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 成就界面 -->
+    <div id="achievements-screen" class="screen hidden">
+        <div class="achievements-content">
+            <h2>成就</h2>
+            <div id="achievements-list" class="achievements-list"></div>
+            <button id="back-from-achievements-btn" class="btn btn-back">返回</button>
+        </div>
+    </div>
+
+    <!-- 设置界面 -->
+    <div id="settings-screen" class="screen hidden">
+        <div class="settings-content">
+            <h2>设置</h2>
+            <div class="setting-item">
+                <label for="music-volume">音乐音量:</label>
+                <input type="range" id="music-volume" min="0" max="100" value="50">
+                <span id="music-volume-value">50</span>%
+            </div>
+            <div class="setting-item">
+                <label for="sfx-volume">音效音量:</label>
+                <input type="range" id="sfx-volume" min="0" max="100" value="70">
+                <span id="sfx-volume-value">70</span>%
+            </div>
+            <div class="setting-item">
+                <label for="graphics-quality">画质:</label>
+                <select id="graphics-quality">
+                    <option value="low">低</option>
+                    <option value="medium" selected>中</option>
+                    <option value="high">高</option>
+                </select>
+            </div>
+            <button id="back-from-settings-btn" class="btn btn-back">返回</button>
+        </div>
+    </div>
+
+    <!-- JavaScript文件 -->
+    <script src="config/gameConfig.js"></script>
+    <script src="src/js/utils.js"></script>
+    <script src="src/js/storage.js"></script>
+    <script src="src/js/audio.js"></script>
+    <script src="src/js/items.js"></script>
+    <script src="src/js/hook.js"></script>
+    <script src="src/js/bird.js"></script>
+    <script src="src/js/level.js"></script>
+    <script src="src/js/game.js"></script>
+    <script src="src/js/ui.js"></script>
+    <script src="src/js/main.js"></script>
+</body>
+</html> 
